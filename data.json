@@ -1,76 +1,66 @@
 {
- "generatedAt": "2026-11-26T13:54:30+08:00",
+ "generatedAt": "2026-12-02T08:17:16+08:00",
  "windowDays": 30,
  "items": [
   {
+   "company": "EDAP-Focal One",
+   "title": "EDAP TMS S.A.（FOCL）股价、新闻与分析",
+   "summary": "该条目为EDAP TMS的股价与新闻分析汇总页面，涉及公司在资本市场的表现与关注度。内容偏向常规行情跟踪，未涉及具体经营事件。",
+   "sentiment": "neutral",
+   "reason": "仅为股价与新闻汇总，无明确利好或利空事件。",
+   "source": "Stock Titan",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE0xZ1o5UmtwSnNhaWZUUm1rcVNWZ05WZ3lSSGJqeTQ4ZE5YQ1ZiNzRHSExWYlVfM2hscU9xNDZnT0loV0RwZmdYZjVhZWZmNW1uLVBn?oc=5",
+   "date": "2026-11-27"
+  },
+  {
    "company": "SONOTEC",
    "title": "Setauket的Christopher Portelli解释为何一家欧洲公司的美国子公司必须赢得自己的授权",
-   "summary": "Christopher Portelli以某欧洲公司美国子公司为例，阐述海外子公司需在当地建立独立授权与自主运营能力。文章涉及SONOTEC的美国子公司治理话题。",
+   "summary": "文章以某欧洲企业的美国子公司为例，讨论其在美国市场需独立建立授权与运营体系。内容涉及跨国子公司的本地化经营策略，与超声技术厂商的海外扩张话题相关。",
    "sentiment": "neutral",
-   "reason": "属于管理经验分享，未涉及具体业绩或事件倾向。",
+   "reason": "属经营策略讨论，未体现明确业绩或事件倾向。",
    "source": "World Business Outlook",
    "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQa1o3dHlfeHFfMkNKMXZvbW9OeEVJRF96TlRUbDNkTmU1aGtpaVpLXzk2blVlQ0N2akd2aTkzNkZhMmM4S1FFU0hZVTJuVjFDN0JMRGpERXBPa2Exb3RzcGNHS0xPeFBDZ1VZNGdZb3pVM3FmOGh5eUNWTksyV2RkcDFvc2pCcEN2bkFXUE9ZdTUxX29vem5RTkh1ZkU0N0pqQ1R3VklBakFFLV9JVDVhY1BqNVluSGJjQ1AyNW1BYVdNc0NBNnRWQllhYjNhTm9LMHMyQktNZk1tdw?oc=5",
    "date": "2026-11-25"
   },
   {
-   "company": "Crest Ultrasonics",
-   "title": "超声波清洗市场即将迎来爆发 | Branson等厂商受关注",
-   "summary": "市场报告指出超声波清洗市场将快速增长，Branson等主要厂商被列为关注对象。Crest Ultrasonics作为行业参与者出现在相关市场报道中。",
-   "sentiment": "positive",
-   "reason": "行业市场向好，利好相关厂商。",
-   "source": "openPR.com",
-   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNZHBaYm9xTllVUHlEa2tKdUNIaVBINlRwR2k4eUVlSEJvdHdPM2FSZU1Pb1BVcjEtNUxraE1qRXExeWV3eTZjTHB3RG8zN1F5cC1nd1ZPTktfdGlpakdER29CTjFqMmg2ZjJlS3ZWYWZxc01Qa1hoOUVoa1VCYXdvTVVlVjh1cjVzS3NnUDB2RzA?oc=5",
-   "date": "2026-11-23"
+   "company": "EDAP-Focal One",
+   "title": "Guy Levy在EDAP TMS股价回调35%后出售1200万美元股票",
+   "summary": "EDAP TMS股价经历约35%的回调后，相关人士Guy Levy出售了价值约1200万美元的公司股票。大额减持通常引发市场对内部人信心的关注。",
+   "sentiment": "negative",
+   "reason": "股价大幅回调叠加内部人减持，释放偏负面信号。",
+   "source": "Benzinga",
+   "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQTmw3SG1ZcGlxVEM0SGkzN2txeXE2d1oycnRHVl90T0kxcURwbUFSamtFQ19Hdkt2X0tsNUZmVEl6ZXRITWtSRWFIeHNtclJ5a2hmTVJWcG5rTmpLQ280a0FJNFJOcXd1Ql9RMGlmVmxwNm1EOUdyTjdjTEVsLTM5eTdfQmUxVjVaaGxSaFF2SWMwS1FTaTRyb0ZvSjlONTdqdVJnam9fQnItaGhPYTd5d2hxanUtZ0FSLTRyQ05VMmtXc0E2OUE?oc=5",
+   "date": "2026-11-24"
   },
   {
-   "company": "Sono-Tek",
-   "title": "2026年五大超声波喷涂设备公司盘点",
-   "summary": "报道评选2026年超声波喷涂设备领域的领先企业，Sono-Tek被列入其中。榜单反映该公司在细分设备市场的地位。",
-   "sentiment": "positive",
-   "reason": "入选行业领先榜单，属正面曝光。",
-   "source": "The Herald-Mail",
-   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPNXZhemRuTjZCb2xzbjRyaENvQlY5Z0NkUlB4V3RweXFwVnQ1Nnh0eS1KMndFdkdWWW9ZRXBDMGJ5UUtSTW5HZlp0Y3dmT2ExcHFrVE9QUGdONy1jMm4xS2xVSUQ4STVWYXFfSzNqRVdsZ2FITmVUVWtlMTgzdVkxWG5UcGROcTB5d1BZXzY2ZmxHWjRVWldyWktjWXI3LXJvbkNSMFlJVHFvYXRTajl4TmpTc0NNbXo3dFE?oc=5",
-   "date": "2026-11-15"
-  },
-  {
-   "company": "Sono-Tek",
-   "title": "Livermore实验室研究协议能否助力Petaluma成为“钻石谷”？",
-   "summary": "报道讨论Livermore国家实验室的研究合作能否带动Petaluma地区产业发展。文中提及总部位于当地的Sono-Tek，作为区域产业生态的一部分。",
-   "sentiment": "neutral",
-   "reason": "区域发展话题，公司仅为顺带提及。",
-   "source": "The Press Democrat",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPVlBzck9LOEN3LWJESTd2eFFFVHZJaUw3V0lad2J2MDZFUW9lbDYtVXozb0V1Mkd5VVQ3aF92aWZWc3BrQzNub05uaDQxdjZWSlVmVmx5TVNHRDhJbXN2cW84VDJ3RzhwT3VEV1FVbXIxYmxPVmZ0S2xWTGs4Z1hWYg?oc=5",
-   "date": "2026-11-09"
-  },
-  {
-   "company": "Söring",
-   "title": "超声波手术刀市场展望：行业机遇与增长趋势分析",
-   "summary": "市场分析报告聚焦超声波手术刀行业的机遇与增长趋势。Söring作为该领域厂商出现在相关市场报道中。",
-   "sentiment": "positive",
-   "reason": "行业增长趋势利好相关厂商。",
-   "source": "openPR.com",
-   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOQUJ5dksxYUV2U01MNi0zT0FMSURLOWtyWlM3YkF6ckNYUmpkQWF4NXdBSU8yUlhwc2xzdEl5Q1RRWjBtazVUVGp0NFNFdVIwOFlQZWV0NmFkcElQWE1ibHhVQ3dIUTdydVpnamJ3SjZkMTctUmt3M05wUU1tcDRFMlN4UmZDeHplOG90cm1DY3U?oc=5",
+   "company": "EDAP-Focal One",
+   "title": "最新财报发布后，分析师下调EDAP TMS S.A.（NASDAQ:FOCL）目标价",
+   "summary": "在EDAP TMS发布最新财报后，多位分析师下调了其目标价。这反映市场对公司短期前景的预期有所降温。",
+   "sentiment": "negative",
+   "reason": "分析师下调目标价，体现预期转弱。",
+   "source": "Simply Wall St",
+   "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxObkNOTjF4TXpaRm1NLXRMN0JTR1VaMWhpTnRmUU9pRTQtT1dfczBaVFZnbzEzcE1mQUhPOGdXX0s5WE5McW93WFNCZUNDeTdrNnA5NWRHWUhocmRrM1VWdWlSTXp3Wk1YWjFMa3FvTXlqdTEzQjBhcUpDN3VuVlVfTmNiMlV5SkhaSG56WTJNQ3NZbGZTVDVfbEJLWXk3enVtWnBfa1FVMW5QSE9xbmdxV3FMRjRZbDJfZ09OSnlRMlB5aUl3eXZxV9IBzgFBVV95cUxQT1JoNjNxNW5XU1Izc0NpaGpjVFl6SDExLUZ2S0dqMnAydWFvUm1LZnhaemw5R1BtZko4THk5QlRNVUljc1RLYjdjYVVSMndRdThaNkVhZS1VZnZ1UmdkVFkxQzJFVXZFMmxNcDVWRnVSWW55cnZYQmh4WG5WYTIxSE8yN1FuZVBSUy1sRVdEMG9RakRJcy1ZMFVGM2JzTTNwVERwNF9zc1hzeVozbHd5MElQQVZNaGtMUkR0TTFNRFJQU0VBbDZDc2dOMGNiZw?oc=5",
    "date": "2026-11-09"
   },
   {
    "company": "EDAP-Focal One",
-   "title": "EDAP TMS 2026年第三季度财报电话会议记录",
-   "summary": "Benzinga发布EDAP TMS 2026年第三季度财报电话会议全文记录，涉及公司Focal One业务所在季度的经营情况。",
+   "title": "EDAP TMS（FOCL）2026年第三季度财报电话会议记录",
+   "summary": "该条目为EDAP TMS第三季度财报电话会议的记录，涉及管理层对季度经营情况的说明与问答。属于公司定期业绩沟通内容。",
    "sentiment": "neutral",
-   "reason": "财报记录本身不体现明确情绪倾向。",
-   "source": "Benzinga",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNd2pUU3lrN0R4a0d5eFhtZHBmVVNJTGw4ZEdsQ3FVVWRuMFZ2Y0VpYlZJSmJmX3R6X1JJVlJGcHFOR2d5NzY0TG12dXVEXzBRdXlwZmpfV28zejRDNW11aDlXS2ZZMXRfRjNidmZKcm5XekhOV01tdDlkdWxpRV9oaUp6Q0NUeHl2Nng1dXl3RQ?oc=5",
-   "date": "2026-11-05"
+   "reason": "财报电话会记录本身为中性信息载体。",
+   "source": "The Motley Fool",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPdUJKZWkwTnZ1VzlvWXFKNnJpZ0tRV3BBbnV0UGtadXRlc1g0Q0tDMWJFclc4TWRLOHE2Z2J4eVNHc2RnZVliODlsUkZyc0ctUEVjNFFlOFZ5TjZzeFBJUlF5SldoNzdaV2RON1VvZ2tXTTJpUy0xLVVQWGN1SFlJUEptV3VXTXlsRFF0WWMyS2ZyQzhjcFJpUW5VT1J4NDUtRlBDV19hUHA?oc=5",
+   "date": "2026-11-06"
   },
   {
-   "company": "Dukane",
-   "title": "Stellex支持的Crest收购制造商Dukane",
-   "summary": "私募机构Stellex支持的Crest完成对制造商Dukane的收购。Dukane作为被收购方并入Crest旗下。",
-   "sentiment": "neutral",
-   "reason": "并购事件，Dukane为被收购方，情绪影响中性。",
-   "source": "PEI Private Equity",
-   "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPblBkR0xhZnhIMmV5bHQ5b0plN1o1WmdtZEJKY013cHJ2aHdWdUtRR0FMZzh1eTBaU0oyd3o4NmVsRWJSUXhvbVNEN3VKdTZJQ09QM2ZFU285Z2FZLXFfSHNPWWRxWmRuYU4xbVR1RGNxOGJOcHh6eUxJMEpWdThCbXBFSWktSXY3LXJBQW0tbDNmTlBRUElPVjBR?oc=5",
-   "date": "2026-10-29"
+   "company": "EDAP-Focal One",
+   "title": "EDAP TMS报告营收增长26%，第三季度净亏损收窄",
+   "summary": "EDAP TMS第三季度营收同比增长26%，同时净亏损有所收窄。收入增长与亏损改善显示经营状况向好。",
+   "sentiment": "positive",
+   "reason": "营收增长且亏损收窄，属业绩改善的利好。",
+   "source": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNRUl5T19LMl9SVjU5bHVyYXNWZkNuLXRqbGlsaTdiNWJhdEpKUERmRkV0dlctY0RWcXRoMGFWLXBoaXpYTTNfaU1wQ1FuZWlDbjJCeFRUZ052RlhzXzJRb2ZVWmZYeDFXNjA3djlzNngtb0NpTllSekYwXzdOYjB6cDlaRkdBMWhEVmJrTGM5YXpvcWdnQmI3dnJIMUVTTEhrYUo5RGg0OHpqV0pJUnl4dE5CLUxLSGhvQWF3RHpDMjZjQVN0clB0eTVR?oc=5",
+   "date": "2026-11-05"
   }
  ]
 }
