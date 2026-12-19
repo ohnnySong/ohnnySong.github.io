@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCS 临床影像本地审核与双轮廓标注工具</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #16191f; color: #e8ecf1; font-size: 14px; }
+  header { background: #20242c; border-bottom: 1px solid #353b46; padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .privacy { font-size: 12px; color: #7ee2b8; background: #163329; border: 1px solid #2b6a53; padding: 3px 9px; border-radius: 999px; }
+  .tabs { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .tab { background: #2b303a; color: #cfd6e0; border: 1px solid #444c5a; padding: 7px 13px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+  .tab.active { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
+  .toolbar { background: #1c2028; border-bottom: 1px solid #303642; padding: 10px 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button, select, input[type=number] { background: #2d333e; color: #e8ecf1; border: 1px solid #4a5261; border-radius: 5px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  button:hover { background: #3b4250; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.primary { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  button.primary:hover { background: #2563eb; }
+  button.good { background: #166534; border-color: #22c55e; color: #fff; }
+  button.active-opt { background: #1d4ed8; border-color: #60a5fa; color: #fff; font-weight: 600; }
+  .file-btn { display: inline-flex; align-items: center; gap: 6px; background: #0f766e; border: 1px solid #14b8a6; color: #fff; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: 500; }
+  .file-btn:hover { background: #0d9488; }
+  .file-btn input { display: none; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: calc(100vh - 110px); }
+  .stage { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .stage-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .viewport { flex: 1; background: #0b0d11; border: 1px solid #353b46; border-radius: 6px; overflow: auto; display: flex; align-items: center; justify-content: center; min-height: 420px; max-height: 75vh; position: relative; }
+  .viewport img { max-width: 100%; max-height: 72vh; display: block; }
+  canvas { display: block; cursor: crosshair; touch-action: none; }
+  .empty { color: #94a3b8; text-align: center; padding: 40px 20px; line-height: 1.8; }
+  aside { background: #1e222a; border-left: 1px solid #353b46; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  .card { background: #262b35; border: 1px solid #38404e; border-radius: 6px; padding: 10px 12px; }
+  .card h3 { margin: 0 0 8px 0; font-size: 13.5px; color: #cbd5e1; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; margin: 5px 0; font-size: 13px; gap: 8px; }
+  .row b { font-variant-numeric: tabular-nums; }
+  .pass { color: #4ade80; }
+  .fail { color: #f87171; }
+  .opt-btn { width: 100%; text-align: left; margin: 4px 0; padding: 9px 10px; line-height: 1.4; }
+  .hint { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+  .pill-g { color: #4ade80; font-weight: 600; }
+  .pill-r { color: #f87171; font-weight: 600; }
+  .hidden { display: none !important; }
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: 1fr; }
+    aside { border-left: 0; border-top: 1px solid #353b46; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CCS 临床影像本地审核与双轮廓标注</h1>
+  <span class="privacy">纯本地浏览器运行 · 图像永不上传服务器</span>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dual')" id="tab_dual">1. 双轮廓描边（角膜缘+前囊口）</button>
+    <button class="tab" onclick="switchTab('qc')" id="tab_qc">2. 质控盲审（NA 复核）</button>
+    <button class="tab" onclick="switchTab('opacity')" id="tab_opacity">3. 混浊四分级盲审（0–3 级）</button>
+  </div>
+</header>
+
+<!-- ==================== TAB 1: DUAL CONTOUR ==================== -->
+<section id="sec_dual">
+  <div class="toolbar">
+    <label class="file-btn">选择本地图片文件夹<input type="file" id="dual_dir" webkitdirectory multiple></label>
+    <button onclick="dualNav(-1)">← 上一张 (A)</button>
+    <select id="dual_jump" style="max-width:190px"></select>
+    <button onclick="dualNav(1)">下一张 (D) →</button>
+    <button onclick="dualJumpUnmarked()">跳到未完成 (N)</button>
+    <span id="dual_prog" class="hint" style="margin-left:6px">未加载文件夹</span>
+    <span style="flex:1"></span>
+    <label class="file-btn" style="background:#334155;border-color:#64748b">导入进度 JSON<input type="file" id="dual_import" accept=".json"></label>
+    <button class="primary" onclick="dualExport()">导出双轮廓 JSON</button>
+  </div>
+  <div class="workspace">
+    <div class="stage">
+      <div class="stage-bar">
+        <span>当前描边目标：</span>
+        <button id="btn_t_cornea" class="active-opt" onclick="dualSetTarget('cornea')">[1] <span class="pill-g">● 绿色：角膜缘 (WTW)</span></button>
+        <button id="btn_t_opening" onclick="dualSetTarget('opening')">[2] <span class="pill-r">● 红色：前囊口</span></button>
+        <button onclick="dualClosePath()">闭合当前轮廓 (Enter)</button>
+        <button onclick="dualUndo()">撤销 (⌘/Ctrl+Z)</button>
+        <button onclick="dualClearTarget()">清除当前轮廓</button>
+        <label style="margin-left:auto;display:flex;align-items:center;gap:6px">缩放 <input type="range" id="dual_zoom" min="1" max="3" step="0.25" value="1.5" oninput="dualResize()"></label>
+      </div>
+      <div class="viewport" id="dual_vp">
+        <div class="empty" id="dual_empty">
+          请点击左上角「<b>选择本地图片文件夹</b>」加载本地解压后的种子图文件夹（例如 <code>1_双轮廓优先40张种子图</code>）。<br>
+          若文件夹内含 <code>manifest_40.json</code> 或 <code>manifest_300.json</code>，系统会自动读取对应 WTW（mm）。<br>
+          所有图像仅在您本机浏览器内存中显示，绝不上传网络。
+        </div>
+        <canvas id="dual_canvas" class="hidden"></canvas>
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <h3>当前图像与物理换算</h3>
+        <div class="row"><span>文件名</span><b id="dual_fname">-</b></div>
+        <div class="row"><span>WTW (mm)</span><input type="number" id="dual_wtw" step="0.1" value="11.3" style="width:76px;text-align:right" oninput="dualRecompute()"></div>
+        <div class="row"><span>角膜水平径 (px)</span><b id="dual_wtw_px">-</b></div>
+        <div class="row"><span>前囊口面积 (px²)</span><b id="dual_op_px">-</b></div>
+        <div class="row"><span>实时换算面积</span><b id="dual_area_mm2" style="font-size:16px;color:#60a5fa">-</b></div>
+      </div>
+      <div class="card">
+        <h3>实时拓扑自检</h3>
+        <div class="row"><span>角膜缘轮廓（≥3点闭合）</span><b id="chk_c">-</b></div>
+        <div class="row"><span>前囊口轮廓（≥3点闭合）</span><b id="chk_o">-</b></div>
+        <div class="row"><span>前囊口位于角膜缘内</span><b id="chk_in">-</b></div>
+        <button class="good" style="width:100%;margin-top:8px" onclick="dualMarkDone()">确认本张完成并下一张 (G)</button>
+      </div>
+      <div class="card hint">
+        <b>快捷操作指南：</b><br>
+        • 左键点击：添加轮廓控制点<br>
+        • 拖动已有圆点：微调位置<br>
+        • 双击线段：插入新控制点<br>
+        • 右键点击控制点：删除该点<br>
+        • <code>1 / 2</code> 切换角膜缘/前囊口，<code>Enter</code> 闭合<br>
+        • <code>A / D</code> 翻页，<code>G</code> 确认完成<br>
+        • 进度自动存入本机浏览器，全部标完点右上角「<b>导出双轮廓 JSON</b>」回传即可。
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: QC BLINDED ==================== -->
+<section id="sec_qc" class="hidden">
+  <div class="toolbar">
+    <label class="file-btn">选择本地 NA 图像文件夹<input type="file" id="qc_dir" webkitdirectory multiple></label>
+    <button onclick="simpleNav('qc',-1)">← 上一张 (A)</button>
+    <select id="qc_jump" style="max-width:190px"></select>
+    <button onclick="simpleNav('qc',1)">下一张 (D) →</button>
+    <button onclick="simpleJumpUnmarked('qc')">跳到未标 (N)</button>
+    <span id="qc_prog" class="hint" style="margin-left:6px">未加载文件夹</span>
+    <span style="flex:1"></span>
+    <label class="file-btn" style="background:#334155;border-color:#64748b">导入进度 JSON<input type="file" id="qc_import" accept=".json"></label>
+    <button class="primary" onclick="simpleExport('qc')">导出质控盲审 JSON</button>
+  </div>
+  <div class="workspace">
+    <div class="stage">
+      <div class="viewport">
+        <div class="empty" id="qc_empty">请点击左上角选择本地 NA 图像文件夹（例如 <code>2_质控NA盲审391张</code>）。<br>完全盲审模式：不展示任何 AI 预测概率。</div>
+        <img id="qc_img" class="hidden" src="">
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <h3>图像信息</h3>
+        <div class="row"><span>文件名</span><b id="qc_fname">-</b></div>
+        <div class="row"><span>当前判定</span><b id="qc_cur">未标</b></div>
+      </div>
+      <div class="card">
+        <h3>盲审选项（快捷键 1 / 2 / 3）</h3>
+        <button class="opt-btn" id="qc_opt_clear_NA" onclick="simpleMark('qc','clear_NA')"><b>[1] 明确不可分级（保留 NA）</b><br><span class="hint">一眼可见严重失焦、强反光遮挡、眼睑遮挡或散瞳不足</span></button>
+        <button class="opt-btn" id="qc_opt_ambiguous_exclude" onclick="simpleMark('qc','ambiguous_exclude')"><b>[2] 模棱两可（建议排除）</b><br><span class="hint">介于可分级与不可分级之间，标准存在争议</span></button>
+        <button class="opt-btn" id="qc_opt_actually_gradable" onclick="simpleMark('qc','actually_gradable')"><b>[3] 实际可分级（原标偏严）</b><br><span class="hint">前囊膜与囊口清晰可见，具备分级条件</span></button>
+      </div>
+      <div class="card hint">进度自动保存在本机浏览器；按 <code>1/2/3</code> 自动跳下一张，完成后点「导出质控盲审 JSON」。</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: OPACITY BLINDED ==================== -->
+<section id="sec_opacity" class="hidden">
+  <div class="toolbar">
+    <label class="file-btn">选择本地可分级图像文件夹<input type="file" id="opacity_dir" webkitdirectory multiple></label>
+    <button onclick="simpleNav('opacity',-1)">← 上一张 (A)</button>
+    <select id="opacity_jump" style="max-width:190px"></select>
+    <button onclick="simpleNav('opacity',1)">下一张 (D) →</button>
+    <button onclick="simpleJumpUnmarked('opacity')">跳到未标 (N)</button>
+    <span id="opacity_prog" class="hint" style="margin-left:6px">未加载文件夹</span>
+    <span style="flex:1"></span>
+    <label class="file-btn" style="background:#334155;border-color:#64748b">导入进度 JSON<input type="file" id="opacity_import" accept=".json"></label>
+    <button class="primary" onclick="simpleExport('opacity')">导出混浊度盲审 JSON</button>
+  </div>
+  <div class="workspace">
+    <div class="stage">
+      <div class="viewport">
+        <div class="empty" id="opacity_empty">请点击左上角选择本地可分级图像文件夹（例如 <code>3_混浊度盲审200张</code>）。<br>完全盲审模式：不展示任何 AI 预测结果与原标签。</div>
+        <img id="opacity_img" class="hidden" src="">
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <h3>图像信息</h3>
+        <div class="row"><span>文件名</span><b id="opacity_fname">-</b></div>
+        <div class="row"><span>当前判定</span><b id="opacity_cur">未标</b></div>
+      </div>
+      <div class="card">
+        <h3>《文档 v3.0》四分级盲审（快捷键 0–3）</h3>
+        <button class="opt-btn" id="opacity_opt_grade_0" onclick="simpleMark('opacity','grade_0')"><b>[0] 0 级：基本透明</b><br><span class="hint">无明显纤维化混浊，残留前囊膜基本透明</span></button>
+        <button class="opt-btn" id="opacity_opt_grade_1" onclick="simpleMark('opacity','grade_1')"><b>[1] 1 级：仅边缘细白环</b><br><span class="hint">混浊主要局限于撕囊口边缘，周边大部分透明</span></button>
+        <button class="opt-btn" id="opacity_opt_grade_2" onclick="simpleMark('opacity','grade_2')"><b>[2] 2 级：向周边延伸未全覆盖</b><br><span class="hint">混浊向周边残留前囊延伸，但仍有透明未受累区</span></button>
+        <button class="opt-btn" id="opacity_opt_grade_3" onclick="simpleMark('opacity','grade_3')"><b>[3] 3 级：360° 弥漫/完整环形混浊</b><br><span class="hint">整个残留前囊膜呈 360° 弥漫或完整白色/黄白色纤维化</span></button>
+      </div>
+      <div class="card hint">注意：囊口面积大小不得反向改变混浊度等级。按 <code>0/1/2/3</code> 自动跳下一张。</div>
+    </aside>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+let activeTab = 'dual';
+function switchTab(t) {
+  activeTab = t;
+  ['dual','qc','opacity'].forEach(k => {
+    $('sec_' + k).classList.toggle('hidden', k !== t);
+    $('tab_' + k).classList.toggle('active', k === t);
+  });
+  if (t === 'dual' && dualFiles.length) dualResize();
+}
+
+function isImageFile(f) { return /\.(jpe?g|png|webp|bmp)$/i.test(f.name) && !f.name.startsWith('._'); }
+function downloadJson(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+/* ==================== TAB 1: DUAL CONTOUR ==================== */
+const DUAL_KEY = 'ccs_ghpages_dual_v1';
+let dualStore = JSON.parse(localStorage.getItem(DUAL_KEY) || '{}');
+let dualFiles = [], dualIdx = 0, dualManifest = {}, dualImg = null, dualImgW = 320, dualImgH = 320;
+let dualTarget = 'cornea', dualHist = [], dualDrag = -1;
+const canvas = $('dual_canvas'), ctx = canvas.getContext('2d');
+
+function getDualRec(name) {
+  if (!dualStore[name]) dualStore[name] = { cornea: [], opening: [], cornea_closed: false, opening_closed: false, wtw_mm: dualManifest[name]?.wtw_mm || 11.3, done: false };
+  return dualStore[name];
+}
+function saveDualStore() { try { localStorage.setItem(DUAL_KEY, JSON.stringify(dualStore)); } catch {} }
+
+$('dual_dir').addEventListener('change', async e => {
+  const all = Array.from(e.target.files);
+  dualManifest = {};
+  for (const f of all) {
+    if (/manifest.*\.json$/i.test(f.name)) {
+      try {
+        const arr = JSON.parse(await f.text());
+        if (Array.isArray(arr)) arr.forEach(r => { if (r.filename) dualManifest[r.filename] = r; });
+      } catch {}
+    }
+  }
+  dualFiles = all.filter(isImageFile).sort((a,b) => a.name.localeCompare(b.name));
+  if (!dualFiles.length) return alert('所选文件夹内未找到图像文件');
+  $('dual_empty').classList.add('hidden');
+  canvas.classList.remove('hidden');
+  $('dual_jump').replaceChildren(...dualFiles.map((f,i) => {
+    const o = document.createElement('option'); o.value = i; o.textContent = `${i+1}. ${f.name}`; return o;
+  }));
+  dualLoad(0);
+});
+$('dual_jump').addEventListener('change', e => dualLoad(Number(e.target.value)));
+$('dual_import').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const items = data.items || data;
+    Object.assign(dualStore, items);
+    saveDualStore();
+    if (dualFiles.length) dualLoad(dualIdx);
+    alert('已成功导入双轮廓进度');
+  } catch { alert('JSON 格式无法解析'); }
+});
+
+function dualLoad(i) {
+  if (!dualFiles.length) return;
+  dualIdx = Math.max(0, Math.min(dualFiles.length - 1, i));
+  $('dual_jump').value = dualIdx;
+  const f = dualFiles[dualIdx];
+  const rec = getDualRec(f.name);
+  if (dualManifest[f.name]?.wtw_mm && !dualStore[f.name]?._wtw_edited) rec.wtw_mm = dualManifest[f.name].wtw_mm;
+  $('dual_fname').textContent = f.name;
+  $('dual_wtw').value = rec.wtw_mm;
+  dualHist = [];
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = () => {
+    URL.revokeObjectURL(url);
+    dualImg = im; dualImgW = im.naturalWidth; dualImgH = im.naturalHeight;
+    dualResize(); dualUpdateProg(); dualRecompute();
+  };
+  im.src = url;
+}
+function dualNav(d) { if (dualFiles.length) dualLoad(dualIdx + d); }
+function dualJumpUnmarked() {
+  const j = dualFiles.findIndex((f, i) => i > dualIdx && !dualStore[f.name]?.done);
+  if (j >= 0) dualLoad(j);
+  else {
+    const k = dualFiles.findIndex(f => !dualStore[f.name]?.done);
+    if (k >= 0) dualLoad(k); else alert('全部图像已标记完成！');
+  }
+}
+function dualSetTarget(t) {
+  dualTarget = t;
+  $('btn_t_cornea').classList.toggle('active-opt', t === 'cornea');
+  $('btn_t_opening').classList.toggle('active-opt', t === 'opening');
+  dualPaint();
+}
+function dualPushHist() {
+  if (!dualFiles.length) return;
+  dualHist.push(JSON.stringify(getDualRec(dualFiles[dualIdx].name)));
+  if (dualHist.length > 60) dualHist.shift();
+}
+function dualUndo() {
+  if (!dualFiles.length || !dualHist.length) return;
+  dualStore[dualFiles[dualIdx].name] = JSON.parse(dualHist.pop());
+  saveDualStore(); dualPaint(); dualRecompute();
+}
+function dualClosePath() {
+  if (!dualFiles.length) return;
+  const rec = getDualRec(dualFiles[dualIdx].name);
+  if (rec[dualTarget].length < 3) return alert('至少需要 3 个点才能闭合轮廓');
+  dualPushHist();
+  rec[dualTarget + '_closed'] = true;
+  saveDualStore(); dualPaint(); dualRecompute();
+}
+function dualClearTarget() {
+  if (!dualFiles.length) return;
+  dualPushHist();
+  const rec = getDualRec(dualFiles[dualIdx].name);
+  rec[dualTarget] = []; rec[dualTarget + '_closed'] = false; rec.done = false;
+  saveDualStore(); dualPaint(); dualRecompute(); dualUpdateProg();
+}
+function dualResize() {
+  if (!dualImg) return;
+  const z = Number($('dual_zoom').value);
+  const base = Math.min(540, $('dual_vp').clientWidth - 20);
+  const scale = (base / Math.max(dualImgW, dualImgH)) * z;
+  const cw = Math.round(dualImgW * scale), ch = Math.round(dualImgH * scale);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+  ctx.setTransform(canvas.width / dualImgW, 0, 0, canvas.height / dualImgH, 0, 0);
+  dualPaint();
+}
+function dualPaint() {
+  if (!dualImg) return;
+  ctx.clearRect(0, 0, dualImgW, dualImgH);
+  ctx.drawImage(dualImg, 0, 0, dualImgW, dualImgH);
+  const rec = getDualRec(dualFiles[dualIdx].name);
+  for (const part of ['cornea', 'opening']) {
+    const pts = rec[part];
+    if (!pts.length) continue;
+    const closed = rec[part + '_closed'];
+    const color = part === 'cornea' ? '#4ade80' : '#f87171';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.2, dualImgW / 240);
+    ctx.beginPath();
+    pts.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    if (closed) ctx.closePath();
+    ctx.stroke();
+    if (closed) {
+      ctx.fillStyle = part === 'cornea' ? 'rgba(74,222,128,0.10)' : 'rgba(248,113,113,0.16)';
+      ctx.fill();
+    }
+    const r = Math.max(2.4, dualImgW / 120) * (part === dualTarget ? 1.15 : 0.85);
+    pts.forEach(([x,y]) => {
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+}
+function canvasPt(ev) {
+  const b = canvas.getBoundingClientRect();
+  return [
+    Math.max(0, Math.min(dualImgW - 1, (ev.clientX - b.left) * dualImgW / b.width)),
+    Math.max(0, Math.min(dualImgH - 1, (ev.clientY - b.top) * dualImgH / b.height))
+  ];
+}
+function hitPt(pts, p) {
+  const tol = Math.max(6, dualImgW / 45);
+  let best = -1, bd = tol;
+  pts.forEach(([x,y], i) => { const d = Math.hypot(x - p[0], y - p[1]); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (!dualFiles.length) return;
+  const rec = getDualRec(dualFiles[dualIdx].name);
+  const idx = hitPt(rec[dualTarget], canvasPt(e));
+  if (idx >= 0) {
+    dualPushHist(); rec[dualTarget].splice(idx, 1);
+    if (rec[dualTarget].length < 3) rec[dualTarget + '_closed'] = false;
+    saveDualStore(); dualPaint(); dualRecompute();
+  }
+});
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !dualFiles.length) return;
+  const p = canvasPt(e), rec = getDualRec(dualFiles[dualIdx].name), pts = rec[dualTarget];
+  const idx = hitPt(pts, p);
+  if (idx >= 0) {
+    if (idx === 0 && pts.length >= 3 && !rec[dualTarget + '_closed']) {
+      dualPushHist(); rec[dualTarget + '_closed'] = true; saveDualStore(); dualPaint(); dualRecompute(); return;
+    }
+    dualPushHist(); dualDrag = idx; canvas.setPointerCapture(e.pointerId); return;
+  }
+  if (!rec[dualTarget + '_closed']) {
+    dualPushHist(); pts.push([Number(p[0].toFixed(2)), Number(p[1].toFixed(2))]);
+    saveDualStore(); dualPaint(); dualRecompute();
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (dualDrag < 0 || !dualFiles.length) return;
+  const p = canvasPt(e), rec = getDualRec(dualFiles[dualIdx].name);
+  rec[dualTarget][dualDrag] = [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))];
+  dualPaint(); dualRecompute();
+});
+canvas.addEventListener('pointerup', () => { if (dualDrag >= 0) { dualDrag = -1; saveDualStore(); } });
+canvas.addEventListener('dblclick', e => {
+  if (!dualFiles.length) return;
+  const rec = getDualRec(dualFiles[dualIdx].name), pts = rec[dualTarget];
+  if (pts.length < 3) return;
+  const p = canvasPt(e);
+  if (!rec[dualTarget + '_closed']) { dualClosePath(); return; }
+  // Insert point on nearest edge
+  let bestI = 0, bestD = 1e9;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const d = Math.hypot(mx - p[0], my - p[1]);
+    if (d < bestD) { bestD = d; bestI = i + 1; }
+  }
+  dualPushHist(); pts.splice(bestI, 0, [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))]);
+  saveDualStore(); dualPaint(); dualRecompute();
+});
+
+function polyArea(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1,y1] = pts[i], [x2,y2] = pts[(i+1)%pts.length];
+    s += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(s) / 2;
+}
+function ptInPoly(pt, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi + 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function dualRecompute() {
+  if (!dualFiles.length) return;
+  const rec = getDualRec(dualFiles[dualIdx].name);
+  const wtw = parseFloat($('dual_wtw').value) || 11.3;
+  rec.wtw_mm = wtw; rec._wtw_edited = true;
+  const cOk = rec.cornea_closed && rec.cornea.length >= 3;
+  const oOk = rec.opening_closed && rec.opening.length >= 3;
+  $('chk_c').textContent = cOk ? '通过' : '未闭合'; $('chk_c').className = cOk ? 'pass' : 'fail';
+  $('chk_o').textContent = oOk ? '通过' : '未闭合'; $('chk_o').className = oOk ? 'pass' : 'fail';
+  let inOk = false;
+  if (cOk && oOk) {
+    const insideCnt = rec.opening.filter(p => ptInPoly(p, rec.cornea)).length;
+    inOk = (insideCnt / rec.opening.length) >= 0.95;
+  }
+  $('chk_in').textContent = (cOk && oOk) ? (inOk ? '通过' : '超出角膜缘') : '-';
+  $('chk_in').className = inOk ? 'pass' : 'fail';
+  if (cOk) {
+    const xs = rec.cornea.map(p => p[0]);
+    const wtwPx = Math.max(...xs) - Math.min(...xs);
+    $('dual_wtw_px').textContent = wtwPx.toFixed(1);
+    if (oOk && wtwPx > 5) {
+      const opPx = polyArea(rec.opening);
+      const areaMm2 = opPx * (wtw / wtwPx) ** 2;
+      $('dual_op_px').textContent = opPx.toFixed(0);
+      $('dual_area_mm2').textContent = areaMm2.toFixed(2) + ' mm²';
+      return;
+    }
+  } else { $('dual_wtw_px').textContent = '-'; }
+  $('dual_op_px').textContent = oOk ? polyArea(rec.opening).toFixed(0) : '-';
+  $('dual_area_mm2').textContent = '-';
+}
+function dualMarkDone() {
+  if (!dualFiles.length) return;
+  const rec = getDualRec(dualFiles[dualIdx].name);
+  if (!(rec.cornea_closed && rec.cornea.length >= 3 && rec.opening_closed && rec.opening.length >= 3)) {
+    return alert('请先完成并闭合绿色角膜缘与红色前囊口两个轮廓');
+  }
+  rec.done = true; rec.img_w = dualImgW; rec.img_h = dualImgH;
+  saveDualStore(); dualUpdateProg();
+  if (dualIdx < dualFiles.length - 1) dualLoad(dualIdx + 1);
+}
+function dualUpdateProg() {
+  const done = dualFiles.filter(f => dualStore[f.name]?.done).length;
+  $('dual_prog').textContent = `当前 ${dualIdx+1} / ${dualFiles.length} ｜ 已完成 ${done} / ${dualFiles.length}`;
+}
+function dualExport() {
+  const out = { schema: 'ccs.dual_contours_web.v1', exported_at: new Date().toISOString(), items: {} };
+  dualFiles.forEach(f => { if (dualStore[f.name]) out.items[f.name] = dualStore[f.name]; });
+  if (!Object.keys(out.items).length) Object.assign(out.items, dualStore);
+  downloadJson('ccs_dual_contours_export.json', out);
+}
+
+/* ==================== TAB 2 & 3: SIMPLE BLINDED REVIEW ==================== */
+const SIMPLE = {
+  qc: { key: 'ccs_ghpages_qc_v1', files: [], idx: 0, store: JSON.parse(localStorage.getItem('ccs_ghpages_qc_v1') || '{}'), opts: ['clear_NA','ambiguous_exclude','actually_gradable'], map: {'1':'clear_NA','2':'ambiguous_exclude','3':'actually_gradable'} },
+  opacity: { key: 'ccs_ghpages_op_v1', files: [], idx: 0, store: JSON.parse(localStorage.getItem('ccs_ghpages_op_v1') || '{}'), opts: ['grade_0','grade_1','grade_2','grade_3'], map: {'0':'grade_0','1':'grade_1','2':'grade_2','3':'grade_3'} }
+};
+['qc','opacity'].forEach(mode => {
+  $(mode + '_dir').addEventListener('change', e => {
+    const st = SIMPLE[mode];
+    st.files = Array.from(e.target.files).filter(isImageFile).sort((a,b) => a.name.localeCompare(b.name));
+    if (!st.files.length) return alert('所选文件夹内未找到图像文件');
+    $(mode + '_empty').classList.add('hidden');
+    $(mode + '_img').classList.remove('hidden');
+    $(mode + '_jump').replaceChildren(...st.files.map((f,i) => {
+      const o = document.createElement('option'); o.value = i; o.textContent = `${i+1}. ${f.name}`; return o;
+    }));
+    simpleLoad(mode, 0);
+  });
+  $(mode + '_jump').addEventListener('change', e => simpleLoad(mode, Number(e.target.value)));
+  $(mode + '_import').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      Object.assign(SIMPLE[mode].store, d.items || d);
+      localStorage.setItem(SIMPLE[mode].key, JSON.stringify(SIMPLE[mode].store));
+      if (SIMPLE[mode].files.length) simpleLoad(mode, SIMPLE[mode].idx);
+      alert('导入成功');
+    } catch { alert('JSON 格式错误'); }
+  });
+});
+let activeBlobUrl = { qc: null, opacity: null };
+function simpleLoad(mode, i) {
+  const st = SIMPLE[mode]; if (!st.files.length) return;
+  st.idx = Math.max(0, Math.min(st.files.length - 1, i));
+  $(mode + '_jump').value = st.idx;
+  const f = st.files[st.idx];
+  if (activeBlobUrl[mode]) URL.revokeObjectURL(activeBlobUrl[mode]);
+  activeBlobUrl[mode] = URL.createObjectURL(f);
+  $(mode + '_img').src = activeBlobUrl[mode];
+  $(mode + '_fname').textContent = f.name;
+  const cur = st.store[f.name] || '';
+  $(mode + '_cur').textContent = cur || '未标';
+  st.opts.forEach(o => $(`${mode}_opt_${o}`).classList.toggle('active-opt', cur === o));
+  const done = st.files.filter(x => st.store[x.name]).length;
+  $(mode + '_prog').textContent = `当前 ${st.idx+1} / ${st.files.length} ｜ 已标 ${done} / ${st.files.length}`;
+}
+function simpleNav(mode, d) { simpleLoad(mode, SIMPLE[mode].idx + d); }
+function simpleJumpUnmarked(mode) {
+  const st = SIMPLE[mode];
+  const j = st.files.findIndex((f, i) => i > st.idx && !st.store[f.name]);
+  if (j >= 0) simpleLoad(mode, j);
+  else {
+    const k = st.files.findIndex(f => !st.store[f.name]);
+    if (k >= 0) simpleLoad(mode, k); else alert('全部图像已标注完成！');
+  }
+}
+function simpleMark(mode, val) {
+  const st = SIMPLE[mode]; if (!st.files.length) return;
+  st.store[st.files[st.idx].name] = val;
+  localStorage.setItem(st.key, JSON.stringify(st.store));
+  simpleLoad(mode, st.idx);
+  if (st.idx < st.files.length - 1) simpleLoad(mode, st.idx + 1);
+}
+function simpleExport(mode) {
+  const st = SIMPLE[mode];
+  downloadJson(`ccs_${mode}_blind_review_export.json`, { schema: `ccs.${mode}_blind.v1`, exported_at: new Date().toISOString(), items: st.store });
+}
+
+document.addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (activeTab === 'dual') {
+    if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); dualUndo(); }
+    else if (k === '1') dualSetTarget('cornea');
+    else if (k === '2') dualSetTarget('opening');
+    else if (k === 'enter') dualClosePath();
+    else if (k === 'a' || e.key === 'ArrowLeft') dualNav(-1);
+    else if (k === 'd' || e.key === 'ArrowRight') dualNav(1);
+    else if (k === 'g') dualMarkDone();
+    else if (k === 'n') dualJumpUnmarked();
+  } else {
+    const st = SIMPLE[activeTab];
+    if (st.map[k]) simpleMark(activeTab, st.map[k]);
+    else if (k === 'a' || e.key === 'ArrowLeft') simpleNav(activeTab, -1);
+    else if (k === 'd' || e.key === 'ArrowRight') simpleNav(activeTab, 1);
+    else if (k === 'n') simpleJumpUnmarked(activeTab);
+  }
+});
+</script>
+</body>
+</html>
